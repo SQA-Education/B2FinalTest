@@ -352,6 +352,8 @@ function prevQ(){
     }
 }
 
+window.__sqaGet=function(){return{shuffledQuestions:shuffledQuestions,answers:answers,currentQ:currentQ,studentName:studentName,studentClass:studentClass,timeLeft:timeLeft,writingTimeLeft:writingTimeLeft,score:score,writingText:writingText};};
+window.__sqaSet=function(x,sec){if(!x)return;shuffledQuestions=x.shuffledQuestions||[];answers=x.answers||[];currentQ=x.currentQ||0;studentName=x.studentName||'';studentClass=x.studentClass||'';if(x.timeLeft>0)timeLeft=x.timeLeft;if(x.writingTimeLeft>0)writingTimeLeft=x.writingTimeLeft;score=x.score||0;writingText=x.writingText||'';var __w=document.getElementById('writingAnswer');if(__w&&!__w.__wc){__w.__wc=1;__w.addEventListener('input',function(){var c=this.value.trim().split(/\s+/).filter(function(x){return x}).length;var e=document.getElementById('wordCount');if(e)e.textContent=c;});try{__w.dispatchEvent(new Event('input'));}catch(e){}}clearInterval(timerInterval);clearInterval(writingTimerInterval);if(sec==='testSection'&&shuffledQuestions.length){renderQuestion();startTimer();}else if(sec==='writing'){startWritingTimer();}};
 function startTimer(){
     timerInterval=setInterval(()=>{
         timeLeft--;
@@ -396,6 +398,7 @@ function startWritingTimer(){
 }
 
 function submitWriting(){
+    if(!shuffledQuestions||!shuffledQuestions.length){alert('Your test did not load correctly. Please reload the page and press Continue (or Start fresh).');return;}
     writingText=document.getElementById('writingAnswer').value.trim();
     clearInterval(timerInterval);
     clearInterval(writingTimerInterval);
@@ -442,6 +445,7 @@ function calculateAndShowResults(){
         date:new Date().toLocaleString(),
         score:score+'/'+shuffledQuestions.length
     }));
+    window.scores={reading:scoreReading,reading_max:maxReading,vocabulary:scoreVocab,vocabulary_max:maxVocab,grammar:scoreGrammar,grammar_max:maxGrammar,total:score,max:shuffledQuestions.length,percent:pct};
     window._maxReading=maxReading;
     window._maxVocab=maxVocab;
     window._maxGrammar=maxGrammar;
@@ -683,7 +687,7 @@ try{
   function isResults(s){if(/result|score/i.test(s))return true;var a=secs();return !!(a.length&&a[a.length-1].id===s&&(s==='s5'||s==='s6'));}
   var t=null, ind=null;
   function flash(){if(!ind){ind=document.createElement('div');ind.style.cssText='position:fixed;bottom:14px;right:14px;background:#1e9e5a;color:#fff;padding:7px 13px;border-radius:20px;font:600 13px system-ui;z-index:99998;opacity:0;transition:opacity .3s;box-shadow:0 3px 12px rgba(0,0,0,.2)';ind.textContent='✓ Saved';document.body.appendChild(ind);}ind.style.opacity='1';clearTimeout(ind._t);ind._t=setTimeout(function(){ind.style.opacity='0';},1200);}
-  function snap(){var st={sec:activeSec(),h:{},f:[],g:{},t:Date.now()};
+  function snap(){var st={sec:activeSec(),h:{},f:[],g:{},t:Date.now()};try{if(window.__sqaGet)st.x=window.__sqaGet();}catch(e){}
     secs().forEach(function(s){if(!STARTS[s.id]&&s.innerHTML.trim())st.h[s.id]=s.innerHTML;});
     fields().forEach(function(el){st.f.push(el.value);});
     try{Object.keys(window).forEach(function(k){if(!GRE.test(k))return;try{var v=window[k];if(typeof v==='function'||v===window||v===document||(v&&v.nodeType))return;JSON.stringify(v);st.g[k]=v;}catch(e){}});}catch(e){}
@@ -708,7 +712,7 @@ try{
       for(var id in st.h){var el=document.getElementById(id);if(el)el.innerHTML=st.h[id];}
       var fs=fields();(st.f||[]).forEach(function(v,i){if(fs[i]!==undefined){try{fs[i].value=v;}catch(e){}}});
       var wc=document.getElementById('wc'),wr=document.getElementById('writing');if(wc&&wr)try{wc.textContent=wr.value.trim().split(/\s+/).filter(Boolean).length;}catch(e){}
-      goSection(st.sec);bar.remove();
+      goSection(st.sec);try{if(window.__sqaSet)window.__sqaSet(st.x,st.sec);}catch(e){}bar.remove();
     }catch(e){bar.remove();}};
   }catch(e){}});
 }catch(e){}
