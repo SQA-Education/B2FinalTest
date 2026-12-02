@@ -814,5 +814,24 @@ try{
   }catch(e){}
 })();
 </script>
+<script>
+/* __sqaNameFill (2026-12-02) — when opened from the portal (?sid=), fill the student's name from
+   their SQA record so finals never go missing because of a misspelled or changed name. */
+(function(){try{
+  if(window.__sqaNameFill)return;window.__sqaNameFill=true;
+  var q=new URLSearchParams(location.search),sid=(q.get('sid')||'').trim(),em=(q.get('email')||'').trim();
+  if(!sid&&!em)return;
+  var P="sb_publishable_YWM3O7i8aHWBGOZM-vAnEw_bR4XStKm";
+  fetch("https://ponilnhyehnzycspksah.supabase.co/functions/v1/submit-final",{method:'POST',headers:{'Content-Type':'application/json','apikey':P,'Authorization':'Bearer '+P},body:JSON.stringify({check:true,sid:sid,email:em})})
+  .then(function(r){return r.json();}).then(function(d){
+    if(!d||!d.enrolled||d.matchedBy==='teacher'||!d.name)return;
+    ['studentName','nameInput'].forEach(function(id){
+      var e=document.getElementById(id); if(!e)return;
+      e.value=d.name; e.readOnly=true; e.style.background='#f3f0fa';
+      if(!document.getElementById('sqaSignedIn')){var n=document.createElement('div');n.id='sqaSignedIn';n.textContent='✓ Signed in as '+d.name;n.style.cssText='font-size:.85em;color:#1e9e5a;margin:4px 0 8px';e.insertAdjacentElement('afterend',n);}
+    });
+  }).catch(function(){});
+}catch(e){}})();
+</script>
 </body>
 </html>
